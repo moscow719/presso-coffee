@@ -13,7 +13,7 @@ export default function manifest() {
     icons: [
       {
         src: "/icons/192x192.png",
-        sizes: "192x192",
+        sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
@@ -25,7 +25,7 @@ export default function manifest() {
       },
       {
         src: "/icons/apple-touch-icon.png",
-        sizes: "180x180",
+        sizes: "512x512",
         type: "image/png",
       },
     ],
