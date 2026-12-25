@@ -25,8 +25,10 @@ export default function CheckoutPage() {
   const [editingAddress, setEditingAddress] = useState(false);
   const [labelInput, setLabelInput] = useState(address.label || "Home");
   const [lineInput, setLineInput] = useState(address.line || "");
+  const [customerName, setCustomerName] = useState("");
   const [cardLast4, setCardLast4] = useState("4242");
   const [submitting, setSubmitting] = useState(false);
+  const [notifyWarning, setNotifyWarning] = useState("");
 
   const saveAddress = (e) => {
     e.preventDefault();
@@ -38,11 +40,22 @@ export default function CheckoutPage() {
     setEditingAddress(false);
   };
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (cart.length === 0 || submitting) return;
     setSubmitting(true);
-    const created = placeOrder();
-    router.push(`/tracking/${created.id}`);
+    setNotifyWarning("");
+
+    try {
+      const created = await placeOrder(customerName.trim());
+      if (created?.notified === false) {
+        setNotifyWarning(
+          "Order saved locally, but Telegram notification did not confirm."
+        );
+      }
+      router.push(`/tracking/${created.id}`);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -67,6 +80,22 @@ export default function CheckoutPage() {
         </div>
       ) : (
         <>
+          {/* Customer Name */}
+          <section className="co-card-block" aria-labelledby="customer-heading">
+            <div className="co-card-block__head">
+              <h2 id="customer-heading">Customer Name</h2>
+            </div>
+            <div className="co-address-form">
+              <input
+                type="text"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Optional name for order receipt"
+                aria-label="Customer name"
+              />
+            </div>
+          </section>
+
           {/* Delivery Address */}
           <section className="co-card-block" aria-labelledby="addr-heading">
             <div className="co-card-block__head">
@@ -173,7 +202,9 @@ export default function CheckoutPage() {
                     maxLength={4}
                     value={cardLast4}
                     onChange={(e) =>
-                      setCardLast4(e.target.value.replace(/\D/g, "").slice(0, 4) || "4242")
+                      setCardLast4(
+                        e.target.value.replace(/\D/g, "").slice(0, 4) || "4242"
+                      )
                     }
                   />
                 </div>
@@ -215,6 +246,8 @@ export default function CheckoutPage() {
               <strong>${total.toFixed(2)}</strong>
             </div>
           </div>
+
+          {notifyWarning ? <p className="co-secure-note">{notifyWarning}</p> : null}
 
           <button
             type="button"

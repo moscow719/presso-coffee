@@ -260,7 +260,7 @@ export function OrderProvider({ children }) {
     [subtotal, discountAmount, deliveryFee]
   );
 
-  const placeOrder = () => {
+  const placeOrder = async (customerName = "") => {
     const orderId = `COF${Math.floor(100000 + Math.random() * 900000)}`;
     const newOrder = {
       id: orderId,
@@ -276,9 +276,31 @@ export function OrderProvider({ children }) {
       deliveryFee,
       total,
     };
+
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
-    return newOrder;
+
+    try {
+      const res = await fetch("/api/orders/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: newOrder.id,
+          customerName,
+          items: newOrder.items,
+          subtotal: newOrder.subtotal,
+          discount: newOrder.discountAmount,
+          deliveryFee: newOrder.deliveryFee,
+          total: newOrder.total,
+          paymentMethod: newOrder.paymentMethod,
+          deliveryMode: newOrder.deliveryMethod,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ...newOrder, notified: Boolean(res.ok && data?.ok) };
+    } catch {
+      return { ...newOrder, notified: false };
+    }
   };
 
   const value = {
