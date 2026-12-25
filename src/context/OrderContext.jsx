@@ -123,24 +123,34 @@ export function OrderProvider({ children }) {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.favorites)) setFavorites(parsed.favorites);
-        if (Array.isArray(parsed.cart)) setCart(parsed.cart);
-        if (typeof parsed.promoCode === "string") setPromoCode(parsed.promoCode);
-        if (typeof parsed.discountRate === "number") setDiscountRate(parsed.discountRate);
-        if (parsed.address) setAddress(parsed.address);
-        if (parsed.deliveryMethod) setDeliveryMethod(parsed.deliveryMethod);
-        if (parsed.paymentMethod) setPaymentMethod(parsed.paymentMethod);
-        if (Array.isArray(parsed.orders)) setOrders(parsed.orders);
+    let active = true;
+
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.favorites)) setFavorites(parsed.favorites);
+          if (Array.isArray(parsed.cart)) setCart(parsed.cart);
+          if (typeof parsed.promoCode === "string") setPromoCode(parsed.promoCode);
+          if (typeof parsed.discountRate === "number")
+            setDiscountRate(parsed.discountRate);
+          if (parsed.address) setAddress(parsed.address);
+          if (parsed.deliveryMethod) setDeliveryMethod(parsed.deliveryMethod);
+          if (parsed.paymentMethod) setPaymentMethod(parsed.paymentMethod);
+          if (Array.isArray(parsed.orders)) setOrders(parsed.orders);
+        }
+      } catch {
+        // ignore storage errors
+      } finally {
+        if (active) setHydrated(true);
       }
-    } catch {
-      // ignore storage errors
-    } finally {
-      setHydrated(true);
-    }
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
