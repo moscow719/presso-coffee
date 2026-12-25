@@ -78,21 +78,59 @@ export const COFFEE_PRODUCTS = [
 ];
 
 export const SIZE_OPTIONS = [
-  { id: "S", label: "S", oz: "8 oz", delta: -0.5 },
-  { id: "M", label: "M", oz: "12 oz", delta: 0 },
-  { id: "L", label: "L", oz: "16 oz", delta: 0.8 },
+  { id: "Small", label: "Small", oz: "8 oz", delta: 0 },
+  { id: "Medium", label: "Medium", oz: "12 oz", delta: 0.5 },
+  { id: "Large", label: "Large", oz: "16 oz", delta: 0.9 },
 ];
 
 export const MILK_OPTIONS = [
-  { id: "Dairy Milk", label: "Dairy Milk", delta: 0 },
+  { id: "Regular Milk", label: "Regular Milk", delta: 0 },
+  { id: "Skimmed Milk", label: "Skimmed Milk", delta: 0 },
   { id: "Oat Milk", label: "Oat Milk", delta: 0.5 },
   { id: "Almond Milk", label: "Almond Milk", delta: 0.5 },
+  { id: "Soy Milk", label: "Soy Milk", delta: 0.5 },
+  { id: "No Milk", label: "No Milk", delta: 0 },
+];
+
+export const SUGAR_OPTIONS = [
+  { id: "No Sugar", label: "No Sugar" },
+  { id: "25%", label: "25%" },
+  { id: "50%", label: "50%" },
+  { id: "75%", label: "75%" },
+  { id: "100%", label: "100%" },
 ];
 
 export const EXTRA_OPTIONS = [
-  { id: "extra-shot", label: "Extra Shot", delta: 0.7 },
-  { id: "vanilla-syrup", label: "Vanilla Syrup", delta: 0.5 },
+  { id: "Extra Espresso Shot", label: "Extra Espresso Shot", delta: 0.75 },
+  { id: "Caramel Syrup", label: "Caramel Syrup", delta: 0.6 },
+  { id: "Vanilla Syrup", label: "Vanilla Syrup", delta: 0.6 },
+  { id: "Chocolate Syrup", label: "Chocolate Syrup", delta: 0.6 },
+  { id: "Whipped Cream", label: "Whipped Cream", delta: 0.5 },
+  { id: "Extra Foam", label: "Extra Foam", delta: 0.35 },
 ];
+
+export function calculateItemUnitPrice({
+  basePrice = 0,
+  size = "Medium",
+  milk = "Regular Milk",
+  extras = [],
+}) {
+  const sizeDelta = SIZE_OPTIONS.find((s) => s.id === size)?.delta ?? 0;
+  const milkDelta = MILK_OPTIONS.find((m) => m.id === milk)?.delta ?? 0;
+  const extrasDelta = (extras || []).reduce((sum, extraId) => {
+    const found = EXTRA_OPTIONS.find((e) => e.id === extraId);
+    return sum + (found?.delta ?? 0);
+  }, 0);
+
+  return Number((basePrice + sizeDelta + milkDelta + extrasDelta).toFixed(2));
+}
+
+export function buildCartSignature(item) {
+  const extrasKey = [...(item.extras || [])].sort().join(",");
+  const sugarKey = item.sugarLevel || "100%";
+  const noteKey = (item.specialRequest || "").trim().toLowerCase();
+  return `${item.productId}|${item.size || "Medium"}|${item.milk || "Regular Milk"}|${sugarKey}|${extrasKey}|${noteKey}`;
+}
 
 const OrderContext = createContext(null);
 
@@ -105,11 +143,14 @@ export function OrderProvider({ children }) {
       productId: "cappuccino",
       name: "Cappuccino",
       image: "/images/cappuccino art latte glass golden light.jpg",
-      size: "M",
+      size: "Medium",
       milk: "Oat Milk",
+      sugarLevel: "100%",
       extras: [],
-      unitPrice: 3.95,
+      specialRequest: "",
+      unitPrice: 4.45,
       qty: 1,
+      signature: "cappuccino|Medium|Oat Milk|100%||",
     },
   ]);
   const [promoCode, setPromoCode] = useState("");
@@ -193,22 +234,34 @@ export function OrderProvider({ children }) {
   };
 
   const addToCart = (item) => {
+    const normalized = {
+      ...item,
+      size: item.size || "Medium",
+      milk: item.milk || "Regular Milk",
+      sugarLevel: item.sugarLevel || "100%",
+      extras: Array.isArray(item.extras) ? item.extras : [],
+      specialRequest: (item.specialRequest || "").trim(),
+      qty: item.qty || 1,
+    };
+    const signature = buildCartSignature(normalized);
+
     setCart((prev) => {
-      const signature = `${item.productId}|${item.size}|${item.milk}|${[...item.extras].sort().join(",")}`;
-      const existingIndex = prev.findIndex((entry) => entry.signature === signature);
+      const existingIndex = prev.findIndex(
+        (entry) => (entry.signature || buildCartSignature(entry)) === signature
+      );
       if (existingIndex > -1) {
         const next = [...prev];
         next[existingIndex] = {
           ...next[existingIndex],
-          qty: next[existingIndex].qty + item.qty,
+          qty: next[existingIndex].qty + normalized.qty,
         };
         return next;
       }
       return [
         ...prev,
         {
-          ...item,
-          uid: `${signature}-${Date.now()}`,
+          ...normalized,
+          uid: `${signature}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           signature,
         },
       ];

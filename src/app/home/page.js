@@ -1,17 +1,54 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { COFFEE_PRODUCTS, useOrder } from "@/context/OrderContext";
+import HomeHeader from "@/components/HomeHeader";
+import CustomizeCoffeeModal from "@/components/CustomizeCoffeeModal";
 
 const CATEGORIES = ["All", "Cappuccino", "Latte", "Espresso", "Americano"];
 
+function RevealSection({ children, className = "", labelledBy }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section
+      ref={ref}
+      className={`co-reveal ${visible ? "is-visible" : ""} ${className}`.trim()}
+      aria-labelledby={labelledBy}
+    >
+      {children}
+    </section>
+  );
+}
+
 export default function HomePage() {
-  const { favorites, toggleFavorite, addToCart, cartCount } = useOrder();
+  const { favorites, toggleFavorite, addToCart, discountRate, orders } =
+    useOrder();
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [justAddedId, setJustAddedId] = useState(null);
+  const [customizingProduct, setCustomizingProduct] = useState(null);
 
   const filteredProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -32,45 +69,87 @@ export default function HomePage() {
     return base.length > 0 ? base : filteredProducts.slice(0, 2);
   }, [filteredProducts]);
 
+  const usedIdsPopular = useMemo(
+    () => new Set(popularProducts.map((p) => p.id)),
+    [popularProducts]
+  );
+
   const specialProducts = useMemo(() => {
-    const base = filteredProducts.filter((item) => item.special);
-    return base.length > 0 ? base : filteredProducts;
-  }, [filteredProducts]);
+    const base = filteredProducts.filter(
+      (item) => item.special && !usedIdsPopular.has(item.id)
+    );
+    return base.length > 0 ? base : filteredProducts.slice(0, 1);
+  }, [filteredProducts, usedIdsPopular]);
+
+  const todaysSpecial = useMemo(() => {
+    const excluded = new Set([
+      ...popularProducts.map((p) => p.id),
+      ...specialProducts.map((p) => p.id),
+    ]);
+    return (
+      COFFEE_PRODUCTS.find(
+        (item) => item.id === "espresso" && !excluded.has(item.id)
+      ) ||
+      COFFEE_PRODUCTS.find((item) => !excluded.has(item.id)) ||
+      COFFEE_PRODUCTS[0]
+    );
+  }, [popularProducts, specialProducts]);
+
+  const recommendedProducts = useMemo(() => {
+    const excluded = new Set([
+      ...popularProducts.map((p) => p.id),
+      ...specialProducts.map((p) => p.id),
+      todaysSpecial?.id,
+    ]);
+    const remaining = COFFEE_PRODUCTS.filter((item) => !excluded.has(item.id));
+    if (remaining.length > 0) return remaining;
+    return COFFEE_PRODUCTS.filter((item) => favorites.includes(item.id)).slice(
+      0,
+      2
+    );
+  }, [popularProducts, specialProducts, todaysSpecial, favorites]);
+
+  const orderedProductIds = useMemo(() => {
+    const ids = new Set();
+    for (const order of orders) {
+      for (const item of order.items || []) {
+        if (item.productId) ids.add(item.productId);
+      }
+    }
+    return ids;
+  }, [orders]);
+
+  const trySomethingNewItems = useMemo(() => {
+    const unseen = COFFEE_PRODUCTS.filter(
+      (item) => !favorites.includes(item.id) && !orderedProductIds.has(item.id)
+    );
+    return unseen.length > 0 ? unseen.slice(0, 3) : COFFEE_PRODUCTS.slice(-2);
+  }, [favorites, orderedProductIds]);
 
   const handleQuickAdd = (product) => {
     addToCart({
       productId: product.id,
       name: product.name,
       image: product.image,
-      size: "M",
-      milk: "Dairy Milk",
+      size: "Medium",
+      milk: "Regular Milk",
+      sugarLevel: "100%",
       extras: [],
+      specialRequest: "",
       unitPrice: product.basePrice,
       qty: 1,
     });
     setJustAddedId(product.id);
     window.setTimeout(() => {
       setJustAddedId((curr) => (curr === product.id ? null : curr));
-    }, 900);
+    }, 950);
   };
 
+  const hasActivePromo = discountRate > 0;
+
   return (
-    <section className="co-screen co-home">
-      {/* Top Bar */}
-      <header className="co-home__header">
-        <div>
-          <span className="co-location">Presso Roastery • Ready</span>
-          <h1 className="co-home__greeting">Good Morning</h1>
-        </div>
-        <div className="co-home__actions">
-          <Link href="/welcome" className="co-chip-link">
-            Welcome
-          </Link>
-          <Link href="/cart" className="co-cart-badge">
-            Cart ({cartCount})
-          </Link>
-        </div>
-      </header>
+    <section className="co-screen co-home co-home--spaced">
+      <HomeHeader />
 
       {/* Search */}
       <div className="co-search-box">
@@ -100,7 +179,7 @@ export default function HomePage() {
       </div>
 
       {/* Popular Now */}
-      <section className="co-section" aria-labelledby="popular-heading">
+      <RevealSection className="co-section" labelledBy="popular-heading">
         <div className="co-section__head">
           <h2 id="popular-heading">Popular Now</h2>
           <Link href="/cart">View cart</Link>
@@ -112,9 +191,12 @@ export default function HomePage() {
             const added = justAddedId === product.id;
 
             return (
-              <article key={product.id} className="co-product-card">
+              <article key={product.id} className="co-product-card co-card-motion">
                 <div className="co-product-card__media">
-                  <Link href={`/product/${product.id}`} className="co-product-card__img">
+                  <Link
+                    href={`/product/${product.id}`}
+                    className="co-product-card__img"
+                  >
                     <Image
                       src={product.image}
                       alt={product.name}
@@ -139,24 +221,33 @@ export default function HomePage() {
                   </Link>
                   <div className="co-product-card__footer">
                     <strong>${product.basePrice.toFixed(2)}</strong>
-                    <button
-                      type="button"
-                      className="co-add-btn"
-                      onClick={() => handleQuickAdd(product)}
-                      aria-label={`Add ${product.name} to cart`}
-                    >
-                      {added ? "✓" : "+"}
-                    </button>
+                    <div className="co-product-card__actions">
+                      <button
+                        type="button"
+                        className="co-link-sm"
+                        onClick={() => setCustomizingProduct(product)}
+                      >
+                        Customize
+                      </button>
+                      <button
+                        type="button"
+                        className={`co-add-btn ${added ? "is-added" : ""}`}
+                        onClick={() => handleQuickAdd(product)}
+                        aria-label={`Add ${product.name} to cart`}
+                      >
+                        {added ? "✓" : "+"}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
             );
           })}
         </div>
-      </section>
+      </RevealSection>
 
-      {/* Special For You */}
-      <section className="co-section" aria-labelledby="special-heading">
+      {/* Special For You (Redesigned: Editorial Horizontal Card) */}
+      <RevealSection className="co-section" labelledBy="special-heading">
         <div className="co-section__head">
           <h2 id="special-heading">Special For You</h2>
           <span>{specialProducts.length} items</span>
@@ -165,27 +256,43 @@ export default function HomePage() {
         {specialProducts.length === 0 ? (
           <p className="co-empty">No coffee matches your search.</p>
         ) : (
-          <div className="co-special-list">
+          <div className="co-special-editorial-list">
             {specialProducts.map((product) => {
               const isFav = favorites.includes(product.id);
               const added = justAddedId === product.id;
 
               return (
-                <article key={product.id} className="co-special-card">
-                  <Link href={`/product/${product.id}`} className="co-special-card__img">
+                <article
+                  key={product.id}
+                  className="co-special-editorial co-card-motion"
+                >
+                  <Link
+                    href={`/product/${product.id}`}
+                    className="co-special-editorial__media"
+                  >
                     <Image
                       src={product.image}
                       alt={product.name}
                       fill
-                      sizes="88px"
+                      sizes="112px"
                     />
                   </Link>
 
-                  <div className="co-special-card__content">
-                    <div className="co-special-card__top">
-                      <Link href={`/product/${product.id}`}>
-                        <h3>{product.name}</h3>
-                      </Link>
+                  <div className="co-special-editorial__body">
+                    <div className="co-special-editorial__top">
+                      <div>
+                        <div className="co-special-editorial__badges">
+                          <span className="co-tag-pill">Signature</span>
+                          {hasActivePromo && (
+                            <span className="co-promo-pill">
+                              {Math.round(discountRate * 100)}% OFF
+                            </span>
+                          )}
+                        </div>
+                        <Link href={`/product/${product.id}`}>
+                          <h3>{product.name}</h3>
+                        </Link>
+                      </div>
                       <button
                         type="button"
                         className={`co-fav-btn ${isFav ? "is-active" : ""}`}
@@ -195,19 +302,29 @@ export default function HomePage() {
                         {isFav ? "♥" : "♡"}
                       </button>
                     </div>
-                    <p>{product.description}</p>
-                    <div className="co-special-card__bottom">
-                      <strong>${product.basePrice.toFixed(2)}</strong>
-                      <div className="co-special-card__btns">
-                        <Link href={`/product/${product.id}`} className="co-link-sm">
-                          Customize
-                        </Link>
+
+                    <p className="co-special-editorial__desc">
+                      {product.description}
+                    </p>
+
+                    <div className="co-special-editorial__bottom">
+                      <strong className="co-price-lg">
+                        ${product.basePrice.toFixed(2)}
+                      </strong>
+                      <div className="co-special-editorial__btns">
                         <button
                           type="button"
-                          className="co-add-btn"
+                          className="co-link-sm"
+                          onClick={() => setCustomizingProduct(product)}
+                        >
+                          Customize
+                        </button>
+                        <button
+                          type="button"
+                          className={`co-add-cart-btn ${added ? "is-added" : ""}`}
                           onClick={() => handleQuickAdd(product)}
                         >
-                          {added ? "✓" : "+"}
+                          {added ? "Added ✓" : "Add to Cart"}
                         </button>
                       </div>
                     </div>
@@ -217,7 +334,146 @@ export default function HomePage() {
             })}
           </div>
         )}
-      </section>
+      </RevealSection>
+
+      {/* Today's Special Banner */}
+      {todaysSpecial && (
+        <RevealSection className="co-section" labelledBy="todays-special-heading">
+          <div className="co-section__head">
+            <h2 id="todays-special-heading">Today&apos;s Special</h2>
+            <span>Roaster&apos;s Pick</span>
+          </div>
+
+          <article className="co-today-banner co-card-motion">
+            <div className="co-today-banner__media">
+              <Image
+                src={todaysSpecial.image}
+                alt={todaysSpecial.name}
+                fill
+                sizes="(max-width: 767px) 100vw, 680px"
+              />
+            </div>
+            <div className="co-today-banner__content">
+              <span className="co-today-banner__eyebrow">Daily Feature</span>
+              <h3>{todaysSpecial.name}</h3>
+              <p>{todaysSpecial.description}</p>
+              <div className="co-today-banner__footer">
+                <strong>${todaysSpecial.basePrice.toFixed(2)}</strong>
+                <div className="co-today-banner__actions">
+                  <button
+                    type="button"
+                    className="co-link-sm co-link-sm--light"
+                    onClick={() => setCustomizingProduct(todaysSpecial)}
+                  >
+                    Customize
+                  </button>
+                  <button
+                    type="button"
+                    className="co-today-btn"
+                    onClick={() => handleQuickAdd(todaysSpecial)}
+                  >
+                    {justAddedId === todaysSpecial.id ? "Added ✓" : "Order Now"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </RevealSection>
+      )}
+
+      {/* Recommended For You */}
+      {recommendedProducts.length > 0 && (
+        <RevealSection className="co-section" labelledBy="recommended-heading">
+          <div className="co-section__head">
+            <h2 id="recommended-heading">Recommended For You</h2>
+            <Link href="/product/americano">Explore</Link>
+          </div>
+
+          <div className="co-rec-grid">
+            {recommendedProducts.map((product) => {
+              const added = justAddedId === product.id;
+              return (
+                <article key={product.id} className="co-rec-card co-card-motion">
+                  <Link
+                    href={`/product/${product.id}`}
+                    className="co-rec-card__img"
+                  >
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      fill
+                      sizes="72px"
+                    />
+                  </Link>
+                  <div className="co-rec-card__info">
+                    <Link href={`/product/${product.id}`}>
+                      <h3>{product.name}</h3>
+                    </Link>
+                    <strong>${product.basePrice.toFixed(2)}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className={`co-add-btn ${added ? "is-added" : ""}`}
+                    onClick={() => handleQuickAdd(product)}
+                    aria-label={`Quick add ${product.name}`}
+                  >
+                    {added ? "✓" : "+"}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </RevealSection>
+      )}
+
+      {/* Try Something New */}
+      <RevealSection className="co-section" labelledBy="try-new-heading">
+        <div className="co-section__head">
+          <h2 id="try-new-heading">Try Something New</h2>
+          <span>
+            {favorites.length === 0 && orderedProductIds.size === 0
+              ? "Starter picks"
+              : "Fresh picks"}
+          </span>
+        </div>
+
+        <div className="co-try-strip">
+          {trySomethingNewItems.map((product) => {
+            const added = justAddedId === product.id;
+            return (
+              <div key={product.id} className="co-try-pill co-card-motion">
+                <Link href={`/product/${product.id}`} className="co-try-pill__link">
+                  <span className="co-try-pill__thumb">
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      fill
+                      sizes="40px"
+                    />
+                  </span>
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>${product.basePrice.toFixed(2)}</small>
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  className={`co-try-pill__btn ${added ? "is-added" : ""}`}
+                  onClick={() => handleQuickAdd(product)}
+                  aria-label={`Try ${product.name}`}
+                >
+                  {added ? "✓" : "+"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </RevealSection>
+
+      <CustomizeCoffeeModal
+        product={customizingProduct}
+        onClose={() => setCustomizingProduct(null)}
+      />
     </section>
   );
 }
