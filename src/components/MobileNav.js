@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const items = [
+const tabs = [
   { href: "/", label: "الرئيسية", icon: "⌂" },
   { href: "/menu", label: "المنيو", icon: "☕" },
-  { href: "/about", label: "من نحن", icon: "✦" },
+  { href: "/about", label: "قصتنا", icon: "✦" },
   { href: "/contact", label: "تواصل", icon: "✉" },
 ];
 
@@ -14,21 +14,19 @@ export default function MobileNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="mobile-bottom-nav" aria-label="التنقل على الموبايل">
-      {items.map((item) => {
-        const active =
-          item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+    <nav className="mobile-bottom-nav" aria-label="تنقل الموبايل">
+      {tabs.map((tab) => {
+        const isActive =
+          tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
 
         return (
           <Link
-            key={item.href}
-            href={item.href}
-            className={active ? "is-active" : undefined}
+            key={tab.href}
+            href={tab.href}
+            className={isActive ? "is-active" : undefined}
           >
-            <span aria-hidden="true" style={{ fontSize: "1.1rem" }}>
-              {item.icon}
-            </span>
-            <span>{item.label}</span>
+            <span aria-hidden="true">{tab.icon}</span>
+            <span>{tab.label}</span>
           </Link>
         );
       })}
