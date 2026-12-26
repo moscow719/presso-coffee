@@ -9,10 +9,6 @@ import {
   useSyncExternalStore,
 } from "react";
 
-/**
- * SINGLE CURRENCY CONFIG
- * Switch `code` to "EGP" and adjust `symbol` / `rate` when moving to Egyptian Pound.
- */
 export const CURRENCY_CONFIG = {
   code: "USD",
   symbol: "$",
@@ -60,20 +56,94 @@ export function calculateItemUnitPrice(product, options = {}) {
   );
 }
 
-/**
- * HOW TO ADD A NEW FLAVOR:
- * 1. Choose a category: "classic" | "iced" | "indulgent".
- * 2. Pick a stable kebab-case `id` (never rename an existing id once live).
- * 3. Drop the image in `/public/images/` using lowercase kebab-case (no spaces, accents, or ®).
- * 4. Fill required fields: id, name, category, description (< 15 words), price, image, alt.
- * 5. Optional fields: signature (boolean), featuredOfDay (boolean), origin (string), roastLevel (string).
- */
-
-/** @type {Array<Object>} */
 export const COFFEE_PRODUCTS = [
+  // ── Legacy / Original Presso Drinks (kept so old links & carts work) ──────
+  {
+    id: "cappuccino",
+    name: "Cappuccino",
+    subtitle: "With Oat Milk",
+    category: "classic",
+    description:
+      "A classic cappuccino with rich espresso, steamed milk, and a smooth layer of foam.",
+    price: 3.45,
+    basePrice: 3.45,
+    image: "/images/cappuccino.jpg",
+    alt: "Cappuccino in ceramic cup with latte art",
+    popular: true,
+    special: false,
+    signature: true,
+    featuredOfDay: true,
+  },
+  {
+    id: "caramel-latte",
+    name: "Caramel Latte",
+    subtitle: "Smooth & Sweet",
+    category: "classic",
+    description:
+      "Velvety espresso folded into steamed milk with buttery caramel finish.",
+    price: 4.25,
+    basePrice: 4.25,
+    image: "/images/caramel-latte.jpg",
+    alt: "Caramel Latte with roasted coffee beans",
+    popular: true,
+    special: false,
+    signature: true,
+    featuredOfDay: false,
+  },
+  {
+    id: "flat-white",
+    name: "Flat White",
+    subtitle: "Double Ristretto",
+    category: "classic",
+    description:
+      "The perfect balance of bold double ristretto and micro-foamed milk.",
+    price: 3.85,
+    basePrice: 3.85,
+    image: "/images/flat-white.jpg",
+    alt: "Flat White overhead with coffee beans",
+    popular: false,
+    special: true,
+    signature: true,
+    featuredOfDay: false,
+  },
+  {
+    id: "espresso",
+    name: "Espresso",
+    subtitle: "Dark Roast Shot",
+    category: "classic",
+    description:
+      "Concentrated dark-roast extraction with crema, cacao notes, and clean finish.",
+    price: 2.25,
+    basePrice: 2.25,
+    image: "/images/espresso.jpg",
+    alt: "Espresso shot on wooden table",
+    popular: false,
+    special: true,
+    signature: false,
+    featuredOfDay: false,
+  },
+  {
+    id: "americano",
+    name: "Americano",
+    subtitle: "Hot & Crisp",
+    category: "classic",
+    description:
+      "Rich espresso shots lengthened with hot water for an aromatic cup.",
+    price: 2.95,
+    basePrice: 2.95,
+    image: "/images/americano.jpg",
+    alt: "Americano in ceramic mug",
+    popular: false,
+    special: true,
+    signature: false,
+    featuredOfDay: false,
+  },
+
+  // ── New 12 Drinks (classic / iced / indulgent) ────────────────────────────
   {
     id: "caffe-mocha",
     name: "Caffè Mocha",
+    subtitle: "Dark Cocoa & Cream",
     category: "classic",
     description:
       "Espresso poured over dark cocoa, steamed milk, and soft whipped cream.",
@@ -87,6 +157,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "caramel-brulee-latte",
     name: "Caramel Brulée Latte",
+    subtitle: "Caramelized Sugar",
     category: "classic",
     description:
       "Steamed milk and espresso layered with caramelized sugar sauce and cream.",
@@ -99,6 +170,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "caramel-macchiato",
     name: "Caramel Macchiato",
+    subtitle: "Vanilla & Caramel",
     category: "classic",
     description:
       "Vanilla-steamed milk marked with rich espresso and a caramel crosshatch.",
@@ -111,6 +183,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "hot-chocolate",
     name: "Hot Chocolate",
+    subtitle: "Rich Cocoa",
     category: "classic",
     description:
       "Steamed whole milk blended with dark cocoa and topped with chocolate curls.",
@@ -122,6 +195,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "iced-caffe-latte",
     name: "Iced Caffè Latte",
+    subtitle: "Chilled Milk & Espresso",
     category: "iced",
     description: "Chilled espresso poured over cold milk and crisp ice cubes.",
     price: 0,
@@ -132,6 +206,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "iced-caffe-mocha",
     name: "Iced Caffè Mocha",
+    subtitle: "Chilled Mocha",
     category: "iced",
     description:
       "Dark-roast espresso and bittersweet mocha sauce shaken with cold milk and ice.",
@@ -143,6 +218,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "iced-flat-white",
     name: "Iced Flat White",
+    subtitle: "Velvety Ristretto",
     category: "iced",
     description:
       "Ristretto shots poured over chilled milk for a bold, velvety finish.",
@@ -156,6 +232,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "iced-graham-cracker-latte",
     name: "Iced Graham Cracker Latte",
+    subtitle: "Toasted Graham",
     category: "iced",
     description:
       "Toasted graham syrup, cold milk, and espresso poured over crystal ice.",
@@ -167,6 +244,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "iced-tiramisu-velvet-latte",
     name: "Iced Tiramisu Velvet Latte",
+    subtitle: "Mascarpone & Cocoa",
     category: "iced",
     description:
       "Espresso layered over mascarpone-style cream, cocoa dusting, and chilled milk.",
@@ -179,6 +257,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "cookies-and-cream-blended",
     name: "Cookies & Cream Blended",
+    subtitle: "Crushed Cookie",
     category: "indulgent",
     description:
       "Crushed chocolate cookies blended with cold milk, ice, and whipped cream.",
@@ -190,6 +269,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "merry-berry-frappuccino",
     name: "Merry Berry Frappuccino",
+    subtitle: "Berry Blend",
     category: "indulgent",
     description:
       "Sweet red berry puree blended smooth with cream, ice, and berry drizzle.",
@@ -201,6 +281,7 @@ export const COFFEE_PRODUCTS = [
   {
     id: "strawberry-acai-lemonade-refresher",
     name: "Strawberry Açaí Lemonade",
+    subtitle: "Berry Lemonade",
     category: "indulgent",
     description:
       "Bright strawberry and açaí notes shaken with lemonade over crisp ice.",
@@ -210,21 +291,6 @@ export const COFFEE_PRODUCTS = [
     alt: "Pink Strawberry Açaí Lemonade Refresher served over ice",
   },
 ];
-
-if (process.env.NODE_ENV !== "production") {
-  const validCategories = new Set(["classic", "iced", "indulgent"]);
-  COFFEE_PRODUCTS.forEach((p) => {
-    if (!validCategories.has(p.category)) {
-      console.warn(
-        `[COFFEE_PRODUCTS] Invalid or missing category for "${p.id}":`,
-        p.category
-      );
-    }
-    if (!p.image || !p.alt) {
-      console.warn(`[COFFEE_PRODUCTS] Missing image or alt for "${p.id}"`);
-    }
-  });
-}
 
 const STORAGE_KEYS = {
   cart: "presso_cart_v1",
@@ -378,7 +444,8 @@ export function OrderProvider({ children }) {
     (nextAddr) => {
       let targetId = null;
       setAddresses((prev) => {
-        const list = Array.isArray(prev) && prev.length ? prev : DEFAULT_ADDRESSES;
+        const list =
+          Array.isArray(prev) && prev.length ? prev : DEFAULT_ADDRESSES;
         const current =
           list.find((a) => a.id === selectedAddressId) || list[0];
         const merged = {
