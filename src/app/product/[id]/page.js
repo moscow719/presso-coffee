@@ -12,6 +12,16 @@ import {
   useOrder,
 } from "@/context/OrderContext";
 
+const SIZE_OZ_MAP = {
+  Small: "8 oz",
+  Medium: "12 oz",
+  Large: "16 oz",
+};
+
+function getDelta(opt) {
+  return Number(opt?.priceDelta ?? opt?.delta ?? 0);
+}
+
 export default function ProductDetailsPage() {
   const params = useParams();
   const router = useRouter();
@@ -24,12 +34,12 @@ export default function ProductDetailsPage() {
     [params?.id]
   );
 
-  const [size, setSize] = useState("M");
-  const [milk, setMilk] = useState("Dairy Milk");
+  const [size, setSize] = useState("Medium");
+  const [milk, setMilk] = useState("Regular Milk");
   const [extras, setExtras] = useState([]);
   const [qty, setQty] = useState(1);
 
-  const isFav = favorites.includes(product.id);
+  const isFav = Array.isArray(favorites) && favorites.includes(product.id);
 
   const toggleExtra = (extraId) => {
     setExtras((prev) =>
@@ -40,16 +50,23 @@ export default function ProductDetailsPage() {
   };
 
   const unitPrice = useMemo(() => {
-    const sizeObj = SIZE_OPTIONS.find((s) => s.id === size) || SIZE_OPTIONS[1];
+    const basePrice = Number(product?.price ?? product?.basePrice ?? 0);
+    const sizeObj =
+      SIZE_OPTIONS.find((s) => s.id === size) || SIZE_OPTIONS[1] || SIZE_OPTIONS[0];
     const milkObj =
       MILK_OPTIONS.find((m) => m.id === milk) || MILK_OPTIONS[0];
     const extrasTotal = extras.reduce((sum, extraId) => {
       const found = EXTRA_OPTIONS.find((e) => e.id === extraId);
-      return sum + (found ? found.delta : 0);
+      return sum + getDelta(found);
     }, 0);
 
-    return Math.max(1.5, product.basePrice + sizeObj.delta + milkObj.delta + extrasTotal);
-  }, [product.basePrice, size, milk, extras]);
+    return Math.max(
+      0,
+      Number(
+        (basePrice + getDelta(sizeObj) + getDelta(milkObj) + extrasTotal).toFixed(2)
+      )
+    );
+  }, [product, size, milk, extras]);
 
   const totalPrice = unitPrice * qty;
 
@@ -71,6 +88,9 @@ export default function ProductDetailsPage() {
 
     router.push("/cart");
   };
+
+  const rating = product?.rating ?? 4.9;
+  const reviews = product?.reviews ?? 128;
 
   return (
     <section className="co-screen co-product">
@@ -94,7 +114,7 @@ export default function ProductDetailsPage() {
       <div className="co-product__hero">
         <Image
           src={product.image}
-          alt={product.name}
+          alt={product.alt || product.name}
           fill
           priority
           sizes="(max-width: 767px) 100vw, 520px"
@@ -107,7 +127,7 @@ export default function ProductDetailsPage() {
           <div>
             <h1>{product.name}</h1>
             <p className="co-rating">
-              ★ {product.rating} <span>({product.reviews} reviews)</span>
+              ★ {rating} <span>({reviews} reviews)</span>
             </p>
           </div>
           <strong className="co-product__price">${unitPrice.toFixed(2)}</strong>
@@ -130,7 +150,7 @@ export default function ProductDetailsPage() {
                 onClick={() => setSize(opt.id)}
               >
                 <strong>{opt.label}</strong>
-                <small>{opt.oz}</small>
+                <small>{opt.oz || SIZE_OZ_MAP[opt.id] || ""}</small>
               </button>
             ))}
           </div>
@@ -143,19 +163,22 @@ export default function ProductDetailsPage() {
             <span>Choose one</span>
           </div>
           <div className="co-option-row">
-            {MILK_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className={`co-option-btn ${milk === opt.id ? "is-selected" : ""}`}
-                onClick={() => setMilk(opt.id)}
-              >
-                <span>{opt.label}</span>
-                <small>
-                  {opt.delta === 0 ? "Included" : `+$${opt.delta.toFixed(2)}`}
-                </small>
-              </button>
-            ))}
+            {MILK_OPTIONS.map((opt) => {
+              const delta = getDelta(opt);
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`co-option-btn ${milk === opt.id ? "is-selected" : ""}`}
+                  onClick={() => setMilk(opt.id)}
+                >
+                  <span>{opt.label}</span>
+                  <small>
+                    {delta === 0 ? "Included" : `+$${delta.toFixed(2)}`}
+                  </small>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -168,6 +191,7 @@ export default function ProductDetailsPage() {
           <div className="co-extras-list">
             {EXTRA_OPTIONS.map((opt) => {
               const checked = extras.includes(opt.id);
+              const delta = getDelta(opt);
               return (
                 <label
                   key={opt.id}
@@ -181,7 +205,7 @@ export default function ProductDetailsPage() {
                     />
                     <span>{opt.label}</span>
                   </div>
-                  <strong>+${opt.delta.toFixed(2)}</strong>
+                  <strong>+${delta.toFixed(2)}</strong>
                 </label>
               );
             })}
