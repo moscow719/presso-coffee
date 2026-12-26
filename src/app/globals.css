@@ -3241,3 +3241,20 @@ button.co-location-pill:active {
     align-items: flex-start;
   }
 }
+.co-product-card__img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.co-photo-warm-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(92, 26, 27, 0.04) 0%,
+    rgba(74, 52, 40, 0.14) 100%
+  );
+  pointer-events: none;
+}
