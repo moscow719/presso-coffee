@@ -151,6 +151,41 @@ export default function HomePage() {
     <section className="co-screen co-home co-home--spaced">
       <HomeHeader />
 
+      {/* Hero Section */}
+      <section className="co-hero" aria-label="Featured coffee hero">
+        <div className="co-hero__media">
+          <Image
+            src="/images/Hero.jpg"
+            alt="Cinematic coffee splash with roasted beans"
+            fill
+            priority
+            sizes="(max-width: 767px) 100vw, 1200px"
+            className="co-hero__img"
+          />
+          <div className="co-hero__scrim" aria-hidden="true" />
+        </div>
+
+        <div className="co-hero__content">
+          <span className="co-hero__eyebrow">PRESSO ROASTERY</span>
+          <h2 className="co-hero__title">Crafted to wake every sense.</h2>
+          <p className="co-hero__subtitle">
+            Velvety espresso shots, tailored milk, and signature blends.
+          </p>
+          <div className="co-hero__actions">
+            <button
+              type="button"
+              className="co-hero__btn co-hero__btn--primary"
+              onClick={() => setCustomizingProduct(COFFEE_PRODUCTS[0])}
+            >
+              Customize Coffee
+            </button>
+            <Link href="/cart" className="co-hero__btn co-hero__btn--ghost">
+              View Cart
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Search */}
       <div className="co-search-box">
         <input
