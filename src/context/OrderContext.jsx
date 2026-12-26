@@ -19,6 +19,47 @@ export const CURRENCY_CONFIG = {
   rate: 1,
 };
 
+export const SIZE_OPTIONS = [
+  { id: "Small", label: "Small", priceDelta: -0.5 },
+  { id: "Medium", label: "Medium", priceDelta: 0 },
+  { id: "Large", label: "Large", priceDelta: 0.75 },
+];
+
+export const MILK_OPTIONS = [
+  { id: "Regular Milk", label: "Regular Milk", priceDelta: 0 },
+  { id: "Oat Milk", label: "Oat Milk", priceDelta: 0.75 },
+  { id: "Almond Milk", label: "Almond Milk", priceDelta: 0.75 },
+  { id: "Soy Milk", label: "Soy Milk", priceDelta: 0.5 },
+];
+
+export const SUGAR_OPTIONS = [
+  { id: "0%", label: "0%" },
+  { id: "50%", label: "50%" },
+  { id: "100%", label: "100%" },
+];
+
+export const EXTRA_OPTIONS = [
+  { id: "Extra Shot", label: "Extra Shot", priceDelta: 1.0 },
+  { id: "Caramel Drizzle", label: "Caramel Drizzle", priceDelta: 0.5 },
+  { id: "Whipped Cream", label: "Whipped Cream", priceDelta: 0.5 },
+];
+
+export function calculateItemUnitPrice(product, options = {}) {
+  const base = Number(product?.price ?? product?.basePrice ?? 0);
+  const sizeDelta =
+    SIZE_OPTIONS.find((s) => s.id === options.size)?.priceDelta ?? 0;
+  const milkDelta =
+    MILK_OPTIONS.find((m) => m.id === options.milk)?.priceDelta ?? 0;
+  const extrasDelta = (options.extras || []).reduce((sum, extraId) => {
+    const found = EXTRA_OPTIONS.find((e) => e.id === extraId);
+    return sum + (found?.priceDelta ?? 0);
+  }, 0);
+  return Math.max(
+    0,
+    Number((base + sizeDelta + milkDelta + extrasDelta).toFixed(2))
+  );
+}
+
 /**
  * HOW TO ADD A NEW FLAVOR:
  * 1. Choose a category: "classic" | "iced" | "indulgent".
@@ -220,6 +261,9 @@ const STORAGE_KEYS = {
   orders: "presso_orders_v1",
   profile: "presso_profile_v1",
   discountRate: "presso_discount_rate_v1",
+  addresses: "presso_addresses_v1",
+  selectedAddressId: "presso_selected_address_v1",
+  cards: "presso_cards_v1",
 };
 
 const DEFAULT_PROFILE = {
@@ -227,6 +271,23 @@ const DEFAULT_PROFILE = {
   address: "123 Coffee Street, Borg El Arab",
   label: "Home",
 };
+
+const DEFAULT_ADDRESSES = [
+  {
+    id: "addr-home",
+    label: "Home",
+    line: "123 Coffee Street, Borg El Arab",
+  },
+];
+
+const DEFAULT_CARDS = [
+  {
+    id: "card-default",
+    brand: "Visa",
+    last4: "4242",
+    holder: "Isha",
+  },
+];
 
 const emptySubscribe = () => () => {};
 
@@ -263,6 +324,15 @@ export function OrderProvider({ children }) {
   const [discountRate, setDiscountRate] = useState(() =>
     readStorage(STORAGE_KEYS.discountRate, 0)
   );
+  const [addresses, setAddresses] = useState(() =>
+    readStorage(STORAGE_KEYS.addresses, DEFAULT_ADDRESSES)
+  );
+  const [selectedAddressId, setSelectedAddressId] = useState(() =>
+    readStorage(STORAGE_KEYS.selectedAddressId, DEFAULT_ADDRESSES[0].id)
+  );
+  const [cards, setCards] = useState(() =>
+    readStorage(STORAGE_KEYS.cards, DEFAULT_CARDS)
+  );
 
   const hydrated = useSyncExternalStore(
     emptySubscribe,
@@ -288,6 +358,63 @@ export function OrderProvider({ children }) {
     });
   }, []);
 
+  const address = useMemo(() => {
+    return (
+      addresses.find((a) => a.id === selectedAddressId) ||
+      addresses[0] || {
+        id: "addr-home",
+        label: profile?.label || "Home",
+        line: profile?.address || "123 Coffee Street, Borg El Arab",
+      }
+    );
+  }, [addresses, selectedAddressId, profile]);
+
+  const updateAddress = useCallback(
+    (nextAddr) => {
+      let targetId = null;
+      setAddresses((prev) => {
+        const current =
+          prev.find((a) => a.id === selectedAddressId) ||
+          prev[0] ||
+          DEFAULT_ADDRESSES[0];
+        const merged = {
+          ...current,
+          ...(typeof nextAddr === "function" ? nextAddr(current) : nextAddr),
+        };
+        targetId = merged.id;
+        const exists = prev.some((a) => a.id === merged.id);
+        const nextList = exists
+          ? prev.map((a) => (a.id === merged.id ? merged : a))
+          : [merged, ...prev];
+        writeStorage(STORAGE_KEYS.addresses, nextList);
+        updateProfile((prevProfile) => ({
+          ...prevProfile,
+          label: merged.label ?? prevProfile.label,
+          address: merged.line ?? prevProfile.address,
+        }));
+        return nextList;
+      });
+      if (targetId) {
+        setSelectedAddressId(targetId);
+        writeStorage(STORAGE_KEYS.selectedAddressId, targetId);
+      }
+    },
+    [selectedAddressId, updateProfile]
+  );
+
+  const selectAddress = useCallback((id) => {
+    setSelectedAddressId(id);
+    writeStorage(STORAGE_KEYS.selectedAddressId, id);
+  }, []);
+
+  const addCard = useCallback((card) => {
+    setCards((prev) => {
+      const next = [{ id: `card-${Date.now()}`, ...card }, ...prev];
+      writeStorage(STORAGE_KEYS.cards, next);
+      return next;
+    });
+  }, []);
+
   const toggleFavorite = useCallback((productId) => {
     setFavorites((prev) => {
       const next = prev.includes(productId)
@@ -300,7 +427,9 @@ export function OrderProvider({ children }) {
 
   const addToCart = useCallback((item) => {
     const qtyToAdd = Math.max(1, Number(item.qty || 1));
-    const unitPrice = Number(item.unitPrice ?? item.price ?? item.basePrice ?? 0);
+    const unitPrice = Number(
+      item.unitPrice ?? item.price ?? item.basePrice ?? 0
+    );
     const key = [
       item.productId,
       item.size || "Medium",
@@ -398,10 +527,18 @@ export function OrderProvider({ children }) {
       favorites,
       orders,
       profile,
+      address,
+      addresses,
+      selectedAddressId,
+      cards,
+      savedCards: cards,
       discountRate,
       hydrated,
       setProfile: updateProfile,
       setDiscountRate: updateDiscountRate,
+      updateAddress,
+      selectAddress,
+      addCard,
       toggleFavorite,
       addToCart,
       updateCartQty,
@@ -415,10 +552,17 @@ export function OrderProvider({ children }) {
       favorites,
       orders,
       profile,
+      address,
+      addresses,
+      selectedAddressId,
+      cards,
       discountRate,
       hydrated,
       updateProfile,
       updateDiscountRate,
+      updateAddress,
+      selectAddress,
+      addCard,
       toggleFavorite,
       addToCart,
       updateCartQty,
