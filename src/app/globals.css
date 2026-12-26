@@ -3034,3 +3034,39 @@ button.co-location-pill:active {
     );
   }
 }
+/* Desktop Layout Polish (keeps Mobile intact) */
+@media (min-width: 900px) {
+  .co-screen {
+    max-width: 1200px;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .co-hero {
+    max-height: 460px;
+  }
+
+  .co-hero--bleed {
+    border-radius: 24px;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    border: 1px solid rgba(91, 21, 24, 0.22);
+  }
+
+  .co-popular-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .co-special-editorial-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .co-rec-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
