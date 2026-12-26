@@ -3070,3 +3070,174 @@ button.co-location-pill:active {
     gap: 14px;
   }
 }
+/* Presso Home Audit Fixes (360px–412px+ & AA Contrast) */
+.co-hero {
+  min-height: 300px;
+}
+
+.co-hero__scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 12, 8, 0.86) 0%,
+    rgba(20, 12, 8, 0.72) 55%,
+    rgba(20, 12, 8, 0.9) 100%
+  );
+}
+
+.co-hero__content {
+  max-width: 100%;
+  padding: 24px;
+  justify-content: space-between;
+  color: #f9f5f0;
+}
+
+.co-hero__eyebrow {
+  color: #f2cfa0;
+}
+
+.co-hero__title {
+  color: #f9f5f0;
+}
+
+.co-hero__subtitle {
+  color: rgba(249, 245, 240, 0.92);
+  max-width: 32ch;
+}
+
+.co-hero__actions {
+  align-items: center;
+  gap: 12px;
+}
+
+.co-hero__btn--primary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  background: #f9f5f0;
+  color: #5c1a1b;
+}
+
+.co-hero__craft-note {
+  font-size: 0.8rem;
+  color: rgba(249, 245, 240, 0.9);
+}
+
+/* Unified image treatment */
+.co-media--4x5 {
+  aspect-ratio: 4 / 5;
+}
+
+.co-photo-grade {
+  object-fit: cover;
+  filter: sepia(0.08) contrast(1.04) saturate(1.06);
+}
+
+.co-product-card,
+.co-special-editorial {
+  border-radius: 16px;
+}
+
+.co-filter-btn {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.co-card-note {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #4a3428;
+  opacity: 0.88;
+}
+
+/* Daily feature ("Roast of the day") AA contrast */
+.co-today-banner {
+  background: #5c1a1b;
+  color: #f9f5f0;
+}
+
+.co-today-banner__eyebrow,
+.co-today-banner__title,
+.co-today-banner__desc,
+.co-today-banner__price {
+  color: #f9f5f0;
+}
+
+.co-link-sm {
+  min-height: 44px;
+  padding: 8px 10px;
+  display: inline-flex;
+  align-items: center;
+  color: #5c1a1b;
+}
+
+.co-link-sm--light {
+  color: #f9f5f0;
+}
+
+.co-add-btn,
+.co-try-pill__btn {
+  width: 44px;
+  height: 44px;
+}
+
+.co-add-cart-btn,
+.co-today-btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.co-fav-btn {
+  width: 44px;
+  height: 44px;
+  z-index: 2;
+}
+
+.co-fav-btn--inline {
+  position: static;
+  flex-shrink: 0;
+}
+
+.co-product-card__footer,
+.co-special-editorial__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.co-product-card__actions,
+.co-special-editorial__btns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Visible focus states */
+.co-screen :is(a, button, input):focus-visible {
+  outline: 2px solid #5c1a1b;
+  outline-offset: 2px;
+}
+
+.co-today-banner :is(a, button):focus-visible,
+.co-hero :is(a, button):focus-visible {
+  outline: 2px solid #f9f5f0;
+  outline-offset: 2px;
+}
+
+@media (max-width: 390px) {
+  .co-special-editorial {
+    grid-template-columns: 92px 1fr;
+    gap: 12px;
+  }
+
+  .co-special-editorial__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
