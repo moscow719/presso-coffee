@@ -69,36 +69,15 @@ export function calculateItemUnitPrice(product, options = {}) {
  * 5. Optional fields: signature (boolean), featuredOfDay (boolean), origin (string), roastLevel (string).
  */
 
-/**
- * @typedef {"classic" | "iced" | "indulgent"} ProductCategory
- */
-
-/**
- * @typedef {Object} CoffeeProduct
- * @property {string} id
- * @property {string} name
- * @property {ProductCategory} category
- * @property {string} description
- * @property {number} price
- * @property {number} [basePrice]
- * @property {string} image
- * @property {string} alt
- * @property {boolean} [signature]
- * @property {boolean} [featuredOfDay]
- * @property {string} [origin]
- * @property {string} [roastLevel]
- */
-
-/** @type {CoffeeProduct[]} */
+/** @type {Array<Object>} */
 export const COFFEE_PRODUCTS = [
-  // ── Classic ("Pulled this morning") ────────────────────────────────────────
   {
     id: "caffe-mocha",
     name: "Caffè Mocha",
     category: "classic",
     description:
       "Espresso poured over dark cocoa, steamed milk, and soft whipped cream.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/caffe-mocha.jpg",
     alt: "Hot Caffè Mocha topped with whipped cream and cocoa dusting",
@@ -111,7 +90,7 @@ export const COFFEE_PRODUCTS = [
     category: "classic",
     description:
       "Steamed milk and espresso layered with caramelized sugar sauce and cream.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/caramel-brulee-latte.jpg",
     alt: "Caramel Brulée Latte in a clear mug with whipped cream",
@@ -123,7 +102,7 @@ export const COFFEE_PRODUCTS = [
     category: "classic",
     description:
       "Vanilla-steamed milk marked with rich espresso and a caramel crosshatch.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/caramel-macchiato.png",
     alt: "Tall glass of Caramel Macchiato drizzled with golden caramel",
@@ -135,19 +114,17 @@ export const COFFEE_PRODUCTS = [
     category: "classic",
     description:
       "Steamed whole milk blended with dark cocoa and topped with chocolate curls.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/hot-chocolate.png",
     alt: "Hot Chocolate in a glass mug with whipped cream and chocolate drizzle",
   },
-
-  // ── Iced ("Iced") ──────────────────────────────────────────────────────────
   {
     id: "iced-caffe-latte",
     name: "Iced Caffè Latte",
     category: "iced",
     description: "Chilled espresso poured over cold milk and crisp ice cubes.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/iced-caffe-latte.png",
     alt: "Layered Iced Caffè Latte over ice in a clear glass",
@@ -158,7 +135,7 @@ export const COFFEE_PRODUCTS = [
     category: "iced",
     description:
       "Dark-roast espresso and bittersweet mocha sauce shaken with cold milk and ice.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/iced-caffe-mocha.png",
     alt: "Iced Caffè Mocha topped with whipped cream and cocoa",
@@ -169,7 +146,7 @@ export const COFFEE_PRODUCTS = [
     category: "iced",
     description:
       "Ristretto shots poured over chilled milk for a bold, velvety finish.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/iced-flat-white.jpg",
     alt: "Iced Flat White with swirling espresso and milk over ice",
@@ -182,7 +159,7 @@ export const COFFEE_PRODUCTS = [
     category: "iced",
     description:
       "Toasted graham syrup, cold milk, and espresso poured over crystal ice.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/iced-graham-cracker-latte.jpg",
     alt: "Iced Graham Cracker Latte topped with crumbled biscuit garnish",
@@ -193,21 +170,19 @@ export const COFFEE_PRODUCTS = [
     category: "iced",
     description:
       "Espresso layered over mascarpone-style cream, cocoa dusting, and chilled milk.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/iced-tiramisu-velvet-latte.jpg",
     alt: "Iced Tiramisu Velvet Latte in a tall glass over ice",
     signature: true,
   },
-
-  // ── Sweet & Indulgent ("Sweet & indulgent") ────────────────────────────────
   {
     id: "cookies-and-cream-blended",
     name: "Cookies & Cream Blended",
     category: "indulgent",
     description:
       "Crushed chocolate cookies blended with cold milk, ice, and whipped cream.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/cookies-and-cream-blended.jpg",
     alt: "Cookies and Cream blended drink topped with whipped cream and cookie crumbs",
@@ -218,7 +193,7 @@ export const COFFEE_PRODUCTS = [
     category: "indulgent",
     description:
       "Sweet red berry puree blended smooth with cream, ice, and berry drizzle.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/merry-berry-frappuccino.jpg",
     alt: "Merry Berry Frappuccino layered with berry sauce and whipped cream",
@@ -229,14 +204,13 @@ export const COFFEE_PRODUCTS = [
     category: "indulgent",
     description:
       "Bright strawberry and açaí notes shaken with lemonade over crisp ice.",
-    price: 0, // TODO: set real price
+    price: 0,
     basePrice: 0,
     image: "/images/strawberry-acai-lemonade-refresher.png",
     alt: "Pink Strawberry Açaí Lemonade Refresher served over ice",
   },
 ];
 
-// Dev-only guard to catch missing required fields early
 if (process.env.NODE_ENV !== "production") {
   const validCategories = new Set(["classic", "iced", "indulgent"]);
   COFFEE_PRODUCTS.forEach((p) => {
@@ -246,11 +220,8 @@ if (process.env.NODE_ENV !== "production") {
         p.category
       );
     }
-    if (!p.image) {
-      console.warn(`[COFFEE_PRODUCTS] Missing image for "${p.id}"`);
-    }
-    if (!p.alt) {
-      console.warn(`[COFFEE_PRODUCTS] Missing alt text for "${p.id}"`);
+    if (!p.image || !p.alt) {
+      console.warn(`[COFFEE_PRODUCTS] Missing image or alt for "${p.id}"`);
     }
   });
 }
@@ -273,31 +244,57 @@ const DEFAULT_PROFILE = {
 };
 
 const DEFAULT_ADDRESSES = [
-  {
-    id: "addr-home",
-    label: "Home",
-    line: "123 Coffee Street, Borg El Arab",
-  },
+  { id: "addr-home", label: "Home", line: "123 Coffee Street, Borg El Arab" },
 ];
 
 const DEFAULT_CARDS = [
-  {
-    id: "card-default",
-    brand: "Visa",
-    last4: "4242",
-    holder: "Isha",
-  },
+  { id: "card-default", brand: "Visa", last4: "4242", holder: "Isha" },
 ];
 
 const emptySubscribe = () => () => {};
-
 const OrderContext = createContext(null);
 
-function readStorage(key, fallback) {
+function readArrayStorage(key, fallback) {
   if (typeof window === "undefined") return fallback;
   try {
     const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    const parsed = raw ? JSON.parse(raw) : fallback;
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readObjectStorage(key, fallback) {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : fallback;
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? { ...fallback, ...parsed }
+      : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readNumberStorage(key, fallback) {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    const num = Number(raw ? JSON.parse(raw) : fallback);
+    return Number.isFinite(num) ? num : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readStringStorage(key, fallback) {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : fallback;
+    return typeof parsed === "string" && parsed ? parsed : fallback;
   } catch {
     return fallback;
   }
@@ -308,30 +305,35 @@ function writeStorage(key, value) {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage quota / private mode errors
+    // Ignore storage errors
   }
 }
 
 export function OrderProvider({ children }) {
-  const [cart, setCart] = useState(() => readStorage(STORAGE_KEYS.cart, []));
+  const [cart, setCart] = useState(() => readArrayStorage(STORAGE_KEYS.cart, []));
   const [favorites, setFavorites] = useState(() =>
-    readStorage(STORAGE_KEYS.favorites, [])
+    readArrayStorage(STORAGE_KEYS.favorites, [])
   );
-  const [orders, setOrders] = useState(() => readStorage(STORAGE_KEYS.orders, []));
+  const [orders, setOrders] = useState(() =>
+    readArrayStorage(STORAGE_KEYS.orders, [])
+  );
   const [profile, setProfile] = useState(() =>
-    readStorage(STORAGE_KEYS.profile, DEFAULT_PROFILE)
+    readObjectStorage(STORAGE_KEYS.profile, DEFAULT_PROFILE)
   );
   const [discountRate, setDiscountRate] = useState(() =>
-    readStorage(STORAGE_KEYS.discountRate, 0)
+    readNumberStorage(STORAGE_KEYS.discountRate, 0)
   );
   const [addresses, setAddresses] = useState(() =>
-    readStorage(STORAGE_KEYS.addresses, DEFAULT_ADDRESSES)
+    readArrayStorage(STORAGE_KEYS.addresses, DEFAULT_ADDRESSES)
   );
   const [selectedAddressId, setSelectedAddressId] = useState(() =>
-    readStorage(STORAGE_KEYS.selectedAddressId, DEFAULT_ADDRESSES[0].id)
+    readStringStorage(
+      STORAGE_KEYS.selectedAddressId,
+      DEFAULT_ADDRESSES[0].id
+    )
   );
   const [cards, setCards] = useState(() =>
-    readStorage(STORAGE_KEYS.cards, DEFAULT_CARDS)
+    readArrayStorage(STORAGE_KEYS.cards, DEFAULT_CARDS)
   );
 
   const hydrated = useSyncExternalStore(
@@ -344,8 +346,9 @@ export function OrderProvider({ children }) {
     setProfile((prev) => {
       const resolved =
         typeof nextProfile === "function" ? nextProfile(prev) : nextProfile;
-      writeStorage(STORAGE_KEYS.profile, resolved);
-      return resolved;
+      const safe = { ...DEFAULT_PROFILE, ...prev, ...resolved };
+      writeStorage(STORAGE_KEYS.profile, safe);
+      return safe;
     });
   }, []);
 
@@ -353,15 +356,17 @@ export function OrderProvider({ children }) {
     setDiscountRate((prev) => {
       const resolved =
         typeof nextRate === "function" ? nextRate(prev) : nextRate;
-      writeStorage(STORAGE_KEYS.discountRate, resolved);
-      return resolved;
+      const safe = Number.isFinite(Number(resolved)) ? Number(resolved) : 0;
+      writeStorage(STORAGE_KEYS.discountRate, safe);
+      return safe;
     });
   }, []);
 
   const address = useMemo(() => {
+    const list = Array.isArray(addresses) ? addresses : DEFAULT_ADDRESSES;
     return (
-      addresses.find((a) => a.id === selectedAddressId) ||
-      addresses[0] || {
+      list.find((a) => a && a.id === selectedAddressId) ||
+      list[0] || {
         id: "addr-home",
         label: profile?.label || "Home",
         line: profile?.address || "123 Coffee Street, Borg El Arab",
@@ -373,19 +378,18 @@ export function OrderProvider({ children }) {
     (nextAddr) => {
       let targetId = null;
       setAddresses((prev) => {
+        const list = Array.isArray(prev) && prev.length ? prev : DEFAULT_ADDRESSES;
         const current =
-          prev.find((a) => a.id === selectedAddressId) ||
-          prev[0] ||
-          DEFAULT_ADDRESSES[0];
+          list.find((a) => a.id === selectedAddressId) || list[0];
         const merged = {
           ...current,
           ...(typeof nextAddr === "function" ? nextAddr(current) : nextAddr),
         };
         targetId = merged.id;
-        const exists = prev.some((a) => a.id === merged.id);
+        const exists = list.some((a) => a.id === merged.id);
         const nextList = exists
-          ? prev.map((a) => (a.id === merged.id ? merged : a))
-          : [merged, ...prev];
+          ? list.map((a) => (a.id === merged.id ? merged : a))
+          : [merged, ...list];
         writeStorage(STORAGE_KEYS.addresses, nextList);
         updateProfile((prevProfile) => ({
           ...prevProfile,
@@ -409,7 +413,7 @@ export function OrderProvider({ children }) {
 
   const addCard = useCallback((card) => {
     setCards((prev) => {
-      const next = [{ id: `card-${Date.now()}`, ...card }, ...prev];
+      const next = [{ id: `card-${Date.now()}`, ...card }, ...(prev || [])];
       writeStorage(STORAGE_KEYS.cards, next);
       return next;
     });
@@ -417,9 +421,10 @@ export function OrderProvider({ children }) {
 
   const toggleFavorite = useCallback((productId) => {
     setFavorites((prev) => {
-      const next = prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev, productId];
+      const base = Array.isArray(prev) ? prev : [];
+      const next = base.includes(productId)
+        ? base.filter((id) => id !== productId)
+        : [...base, productId];
       writeStorage(STORAGE_KEYS.favorites, next);
       return next;
     });
@@ -440,21 +445,14 @@ export function OrderProvider({ children }) {
     ].join("|");
 
     setCart((prev) => {
-      const idx = prev.findIndex((entry) => entry.key === key);
+      const base = Array.isArray(prev) ? prev : [];
+      const idx = base.findIndex((entry) => entry.key === key);
       let next;
       if (idx !== -1) {
-        next = [...prev];
+        next = [...base];
         next[idx] = { ...next[idx], qty: next[idx].qty + qtyToAdd };
       } else {
-        next = [
-          ...prev,
-          {
-            ...item,
-            key,
-            unitPrice,
-            qty: qtyToAdd,
-          },
-        ];
+        next = [...base, { ...item, key, unitPrice, qty: qtyToAdd }];
       }
       writeStorage(STORAGE_KEYS.cart, next);
       return next;
@@ -463,10 +461,11 @@ export function OrderProvider({ children }) {
 
   const updateCartQty = useCallback((key, qty) => {
     setCart((prev) => {
+      const base = Array.isArray(prev) ? prev : [];
       const next =
         qty <= 0
-          ? prev.filter((item) => item.key !== key)
-          : prev.map((item) => (item.key === key ? { ...item, qty } : item));
+          ? base.filter((item) => item.key !== key)
+          : base.map((item) => (item.key === key ? { ...item, qty } : item));
       writeStorage(STORAGE_KEYS.cart, next);
       return next;
     });
@@ -474,7 +473,8 @@ export function OrderProvider({ children }) {
 
   const removeFromCart = useCallback((key) => {
     setCart((prev) => {
-      const next = prev.filter((item) => item.key !== key);
+      const base = Array.isArray(prev) ? prev : [];
+      const next = base.filter((item) => item.key !== key);
       writeStorage(STORAGE_KEYS.cart, next);
       return next;
     });
@@ -487,7 +487,8 @@ export function OrderProvider({ children }) {
 
   const placeOrder = useCallback(
     (meta = {}) => {
-      const subtotal = cart.reduce(
+      const safeCart = Array.isArray(cart) ? cart : [];
+      const subtotal = safeCart.reduce(
         (sum, item) => sum + Number(item.unitPrice || 0) * Number(item.qty || 1),
         0
       );
@@ -496,14 +497,14 @@ export function OrderProvider({ children }) {
         id: `ORD-${Date.now().toString().slice(-6)}`,
         createdAt: new Date().toISOString(),
         status: "Preparing",
-        items: cart,
+        items: safeCart,
         subtotal,
         discountRate,
         total,
         ...meta,
       };
       setOrders((prev) => {
-        const next = [newOrder, ...prev];
+        const next = [newOrder, ...(Array.isArray(prev) ? prev : [])];
         writeStorage(STORAGE_KEYS.orders, next);
         return next;
       });
@@ -515,7 +516,11 @@ export function OrderProvider({ children }) {
   );
 
   const cartCount = useMemo(
-    () => cart.reduce((sum, item) => sum + Number(item.qty || 1), 0),
+    () =>
+      (Array.isArray(cart) ? cart : []).reduce(
+        (sum, item) => sum + Number(item.qty || 1),
+        0
+      ),
     [cart]
   );
 
