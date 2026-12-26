@@ -173,18 +173,6 @@ export default function HomePage() {
               Velvety espresso shots, tailored milk, and signature blends.
             </p>
           </div>
-          <div className="co-hero__actions">
-            <button
-              type="button"
-              className="co-hero__btn co-hero__btn--primary"
-              onClick={() => setCustomizingProduct(COFFEE_PRODUCTS[0])}
-            >
-              Customize Coffee
-            </button>
-            <Link href="/cart" className="co-hero__btn co-hero__btn--ghost">
-              View Cart
-            </Link>
-          </div>
         </div>
       </section>
 

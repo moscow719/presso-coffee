@@ -2951,7 +2951,7 @@ button.co-location-pill:active {
   padding: 22px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   color: #f6f1eb;
 }
